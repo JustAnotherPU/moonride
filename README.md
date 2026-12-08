@@ -1,149 +1,91 @@
+<div align="center">
+
+<img src="docs/media/home.png" alt="Home page: the PC's apps as cards, the menu open" width="820">
+
 # Moonride
 
-**Use at your own risk. Moonride is an independent project, not affiliated with or endorsed by BMW, Moonlight,
-NVIDIA, LizardByte (Sunshine), Apollo, Vibepollo, Tailscale or WireGuard; their names are their owners' trademarks
-and are used only to say what Moonride works with.** By default it streams only while the car is parked.
+**Moonlight game streaming for the BMW iDrive 7 head unit (MGU).**<br>
+Games or the desktop from your PC on the car's centre screen, with the sound on the car's speakers.
 
-Moonlight game streaming for the BMW iDrive 7 head unit (MGU). Moonride streams games or the desktop from your
-PC to the car's centre screen at 1920 x 720, 60 fps, with the sound on the car's speakers. You play with a USB
-gamepad, the touchscreen or the iDrive controller.
+[![BMW iDrive 7 (MGU)](https://img.shields.io/badge/BMW-iDrive%207%20%28MGU%29-1C69D4)](#requirements)
+[![MGU Store](https://img.shields.io/badge/install-MGU%20Store-555555)](#install)
+[![Host: Sunshine, Apollo, Vibepollo](https://img.shields.io/badge/host-Sunshine%20%7C%20Apollo%20%7C%20Vibepollo-555555)](#requirements)
+[![GPL-3.0 licence](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
-Write-up, with the setup away from home and the known limits: [Moonride on Everything Patched](https://everythingpatched.com/posts/moonride/).
+[Install](#install) · [Settings](#settings) · [Known limits](#known-limits) · [Guide](docs/GUIDE.md) · [Changelog](CHANGELOG.md) · [Write-up](https://everythingpatched.com/posts/moonride/)
 
-It is installed from the MGU Store. Nothing in it is tied to one car, PC or network: you pair it with your own PC
-the first time you open it.
+<sub>Home: the PC's apps as cards, the "•••" menu open. The screenshots use demo data (a made-up PC and games, no box art).</sub>
 
-![Home page: the PC's apps as cards, the menu open](docs/media/home.png)
-*Home: the PC's apps as cards (the iDrive controller is on one), with the "•••" menu open.*
+</div>
 
-![Pairing: the PIN to enter on the PC](docs/media/pairing.png)
-*Pairing: enter the PIN in the host's web UI.*
+> [!IMPORTANT]
+> Moonride is free and not for commercial use. Please don't sell it, charge for installing it, or bundle it in a paid product.
 
-![Gamepads page with the button test](docs/media/gamepads.png)
-*Gamepads: the USB pad and a live button test.*
+> [!WARNING]
+> **Use at your own risk. Moonride is an independent project, not affiliated with or endorsed by BMW, Moonlight,
+> NVIDIA, LizardByte (Sunshine), Apollo, Vibepollo, Tailscale or WireGuard; their names are their owners' trademarks
+> and are used only to say what Moonride works with.** By default it streams only while the car is parked.
 
-![Launching a game](docs/media/launching.png)
-*Launching: shown until the stream's first picture.*
+Moonride streams games or the desktop from your PC to the car's centre screen at 1920 x 720, 60 fps. You play with
+a USB gamepad, the touchscreen or the iDrive controller. It is installed from the MGU Store. Nothing in it is tied
+to one car, PC or network: you pair it with your own PC the first time you open it.
 
-The screenshots use demo data (a made-up PC and games, no box art).
+| | |
+|---|---|
+| ![Gamepads page with the button test](docs/media/gamepads.png) | ![Launching a game](docs/media/launching.png) |
+| Gamepads: the USB pad and a live button test | Launching: shown until the stream's first picture |
 
-## What you need
+## Features
+
+| Area | What you get |
+| --- | --- |
+| Streaming | Games or the desktop at 1920 x 720 (or 1280 x 720), 60 fps, decoded in hardware |
+| Sound | The PC's sound on the car's speakers, through the head unit's audio manager |
+| Controls | A USB XInput pad with rumble, the touchscreen as a mouse, or the iDrive controller |
+| Pairing | Once, with a four-digit PIN entered in the host's web UI |
+| Away from home | Through `jap-wireproxy` (your own WireGuard server) or IterioDev's Tailscale, with HEVC through the tunnel |
+| Resume | A lost connection keeps the game open on the PC; Moonride retries for 10 minutes and resumes it |
+| Statistics | Moonlight's overlay over the game |
+| Driving | Parked only by default: above 3 km/h the stream stops |
+
+Details: [Gamepads](docs/GUIDE.md#gamepads), [Sound](docs/GUIDE.md#sound), [Playing over 5G](docs/GUIDE.md#playing-over-5g).
+
+## Requirements
 
 - An iDrive 7 car (MGU, ID7 HMI) with the [MGU Store](https://github.com/robertnisipeanu/mgu-store) installed.
-- From the MGU Store: **mgu-render** (the Store's renderer, 0.6.8 or newer) and **mgu-uplink**, connected to a
-  Wi-Fi network (or a USB network adapter) that reaches your PC.
+- From the MGU Store: **mgu-render** (0.6.8 or newer) and **mgu-uplink**, connected to a Wi-Fi network (or a USB
+  network adapter) that reaches your PC.
 - A PC running a GameStream host: [Sunshine](https://github.com/LizardByte/Sunshine), Apollo or Vibepollo.
-- A USB gamepad that shows up as an XInput (Xbox 360) controller, for example an 8BitDo USB adapter in X-input
-  mode. Without one you can still use the touchscreen (it works as a mouse) and the iDrive controller (arrow keys
-  and Enter).
+- A USB gamepad that shows up as an XInput (Xbox 360) controller. Without one, the touchscreen and the iDrive
+  controller still work.
+
+All the details: [What you need](docs/GUIDE.md#what-you-need).
 
 ## Install
 
-1. In the MGU Store, open **Sources** and add `JustAnotherPU/moonride` and pick the **Releases**
-   channel. Type only `owner/repo`: the Store refuses a `:releases` at the end.
-2. Add `JustAnotherPU/mgu-apps` on Releases too (it is a default source once accepted). It has the shared tools
-   **Node.js 22** (`jap-node22`), which Moonride's service runs on, and `jap-wireproxy` for playing away from home.
-3. Install **Moonride**. The Store installs what it needs first: the **Moonride streaming service**
-   (`jap-moonride`), Node.js 22 from mgu-apps, and mgu-render if it is missing.
+1. In the MGU Store, open **Sources**, add `JustAnotherPU/moonride` and pick the **Releases** channel. Type only
+   `owner/repo`: the Store refuses a `:releases` at the end.
+2. Add `JustAnotherPU/mgu-apps` on Releases too. It has **Node.js 22** (`jap-node22`), which Moonride's service
+   runs on, and `jap-wireproxy`.
+3. Install **Moonride**. The Store installs the **Moonride streaming service** (`jap-moonride`), Node.js 22 and
+   mgu-render if it is missing.
 4. If the Store says a restart is pending, restart the head unit before the first start.
-5. Optional, to play away from your PC's network: install `jap-wireproxy` from mgu-apps or IterioDev's Tailscale,
-   see [Playing over 5G](#playing-over-5g).
+5. In Moonride, **•••** › **Settings**, set **Host IP** to your PC's address. Press **Pair** and enter the PIN in
+   the host's web UI (`https://<pc>:47990`) ([First run](docs/GUIDE.md#first-run-pairing)).
 
-## First run: pairing
-
-1. Open Moonride, then **•••** › **Settings**. Set **Host IP** (four numbers) to your PC's address, for
-   example its LAN address (such as `192.0.2.20`), or its Tailscale address `100.x.y.z`. There is no default.
-2. Back on the home page, press **Pair**. A four-digit PIN appears on the car screen.
-3. On the PC, open the host's web UI (`https://<pc>:47990`), go to **PIN** and enter the code.
-4. The PC's apps appear as cards. Pick one with the touchscreen or the iDrive controller to start it.
-   BACK, or leaving the game screen, ends the stream and quits the app on the PC.
-
-The pairing is kept on the head unit (`/var/opt/jap-moonride/state`, readable by the service only).
+To play away from your PC's network: [Playing over 5G](docs/GUIDE.md#playing-over-5g).
 
 ## Settings
 
 | Setting | |
 |---|---|
-| Parked only | On by default. See [Driving](#driving). |
-| Resolution | 1920 x 720 (the whole screen) or 1280 x 720 (pillarboxed). |
-| Codec | Auto (HEVC through the tunnel, H.264 on the local network), HEVC always, H.264 always. |
-| Bitrate | 3 to 20 Mbit/s, 8 by default; capped at 6 Mbit/s through the relay. |
-| Sound | The car's speakers, or muted. |
-| Performance statistics | Moonlight's overlay over the game. In a game, hold the iDrive controller pressed for 3 s to toggle it. |
-| Host IP | Your PC's IPv4 address. |
-
-## Driving
-
-The stream is **parked only by default**. Above 3 km/h it stops, and Start is refused. If the car's speed cannot
-be read, the car counts as moving.
-
-The **Parked only** setting can be turned off, but only while the car is parked. Turning it off shows this
-disclaimer on the car screen first, and the setting changes only after **I accept** (**Cancel** keeps it on):
-
-> Streaming while driving is for passengers only. The driver must never watch or operate it. You use this at your
-> own risk; the authors accept no liability for any damage, injury, fine or loss. Check that it is legal where you
-> drive.
-
-The acceptance is remembered until Parked only is turned back on; turning it off again asks again. With it off,
-the stream keeps running while the car moves.
-
-### No warranty
-
-Moonride is free software, provided "as is", without warranty of any kind, to the extent permitted by applicable
-law. In no event will the authors be liable for damages arising from its use. See sections 15 (Disclaimer of
-Warranty) and 16 (Limitation of Liability) of the GNU General Public License v3 in `LICENSE`.
-
-## Sound
-
-The PC's sound plays on the car's speakers through the head unit's audio manager, the way a phone source does.
-This was tested on a BMW with iDrive 7 (MGU). Other models and audio systems may need other settings, or may stay silent.
-
-## Gamepads
-
-- **USB**: an XInput pad (or an 8BitDo USB adapter in X-input mode) in a USB port of the car. It is controller 1 on
-  the PC, with rumble. Hold **View + Menu** to end the stream and quit the game.
-- **Touchscreen**: a mouse on the PC's desktop and in games that take one.
-- **iDrive controller**: arrow keys, Enter and the wheel.
-- Bluetooth pads are not supported in this release.
-
-## Playing over 5G
-
-When the PC is not on the car's network, Moonride can reach it through a tunnel to your home. It works with two
-tools, each with a SOCKS5 proxy that only the head unit can reach:
-
-- `jap-wireproxy` from [mgu-apps](https://github.com/JustAnotherPU/mgu-apps) connects to your own WireGuard server
-  (on your router, for example). Its proxy is on `127.0.0.1:1065`.
-- `iteriodev-tailscale` from [IterioDev/car-apps](https://github.com/IterioDev/car-apps) runs
-  [Tailscale](https://tailscale.com) on the head unit. Its SOCKS5 proxy is off until you enable it, and then it is on
-  `127.0.0.2:1055`.
-
-Moonride first tries the PC directly. If that fails, it tries jap-wireproxy, then Tailscale, and relays the stream
-through the first one that reaches the PC. One of them is enough; with both, Tailscale is the backup.
-
-1. Give the car internet through mgu-uplink (a phone hotspot, an LTE stick, ...).
-2. For your WireGuard server: install `jap-wireproxy` from the `JustAnotherPU/mgu-apps` source and set it
-   up as its README says. Keep the PC's LAN address as **Host IP** if the server lets the car reach your home
-   network.
-3. For Tailscale: install `iteriodev-tailscale` and IterioDev's Tailscale app from IterioDev/car-apps, and sign in
-   with the app (it shows the login QR code). Then enable the SOCKS5 proxy, as root on the head unit:
-
-   ```sh
-   echo 1055 > /var/opt/iteriodev-tailscale/socks5-port && systemctl restart iteriodev-tailscale
-   ```
-
-4. With Tailscale, the PC must be on the tailnet: either install Tailscale on the PC and set **Host IP** to its
-   `100.x` address, or keep the PC's LAN address and run a [subnet router](https://tailscale.com/kb/1019/subnets)
-   at home.
-5. With Codec on Auto, Moonride picks HEVC through the tunnel (less bitrate for the same picture).
-
-How each tool works and how to keep it safe is in its own README. On Moonride's side:
-
-- While Moonride relays a stream, it listens on `127.0.0.1` on Moonlight's ports (TCP 47984, 47989, 48010; UDP
-  47998-48000) and forwards them to the PC: during that time any program on the head unit can reach the PC's
-  GameStream ports through it.
-- The Moonride service's control socket (`/run/jap-moonride/ctl.sock`, mode 0660, group `tm_oap_app`) is open to
-  every app on the head unit (they all share that group), not to Moonride alone: an installed app could pair,
-  start a stream or send input. Install only apps you trust.
+| Parked only | On by default. See [Driving](docs/GUIDE.md#driving) |
+| Resolution | 1920 x 720 (the whole screen) or 1280 x 720 (pillarboxed) |
+| Codec | Auto (HEVC through the tunnel, H.264 on the local network), HEVC always, H.264 always |
+| Bitrate | 3 to 20 Mbit/s, 8 by default; capped at 6 Mbit/s through the relay |
+| Sound | The car's speakers, or muted |
+| Performance statistics | In a game, hold the iDrive controller pressed for 3 s to toggle it |
+| Host IP | Your PC's IPv4 address. There is no default |
 
 ## Tested on
 
@@ -154,77 +96,40 @@ How each tool works and how to keep it safe is in its own README. On Moonride's 
 | Host | Vibepollo on Windows 11, with a virtual display at the client's resolution |
 | Pad | 8BitDo USB adapter in X-input mode |
 
-With plain Sunshine, give the host a 1920 x 720 (or 1280 x 720) display mode, or a virtual display at that size:
-Moonride asks for that size and does not change the host's display, so a 16:9 desktop comes out stretched or
-letterboxed. Reports from other cars and hosts are welcome in the issues.
+With plain Sunshine, give the host a 1920 x 720 (or 1280 x 720) display mode ([why](docs/GUIDE.md#tested-on)).
+Reports from other cars and hosts are welcome in the issues.
 
 ## Known limits
 
 - iDrive 7 (ID7) only, tested on one car (above).
-- The stream starts only once the car reports its speed. If your car or firmware does not give Moonride the
-  vehicle speed, the page says the speed is unreadable and streaming stays blocked.
-- If Moonride is killed in the middle of a stream, the iDrive touchpad can stay in its handwriting (mouse)
-  mode. Open Moonride once, or any text field on the car, to clear it.
-- The video is not encrypted on the network (the sound is), as in Moonlight on a LAN. Through jap-wireproxy or
-  Tailscale the whole link is encrypted.
-- The stream is decoded in hardware (Intel Media SDK). 1920 x 720 at 60 fps is the target. A weak Wi-Fi or mobile
-  link shows up as dropped frames: lower the bitrate.
-- Popups and the reversing camera cover the stream. The head unit's own shortcuts still work.
+- The stream starts only once the car reports its speed.
+- If Moonride is killed mid-stream, the touchpad can stay in its handwriting mode: open Moonride again to clear it.
+- The video is not encrypted on the network (the sound is), except through jap-wireproxy or Tailscale.
+- A weak Wi-Fi or mobile link shows up as dropped frames: lower the bitrate.
+- Popups and the reversing camera cover the stream.
 - One stream and one pad at a time. No Bluetooth pads, no microphone.
+- The service's control socket is open to every app on the head unit: install only apps you trust.
 
-## Uninstall
+Details: [docs/GUIDE.md](docs/GUIDE.md#known-limits).
 
-1. In the MGU Store, uninstall **Moonride**, then the **Moonride streaming service** (`jap-moonride`). Node.js 22
-   stays installed for other apps, and so do jap-wireproxy and Tailscale if you installed them; remove them too if
-   nothing else uses them.
-2. On the PC, open the host's web UI and remove the car from its paired clients, so the pairing key left on the
-   head unit is no longer accepted.
+To uninstall, remove Moonride and `jap-moonride` in the MGU Store, then remove the car from the host's paired
+clients ([steps](docs/GUIDE.md#uninstall)).
 
-## Repository layout
+## Development
 
-| Path | |
-|---|---|
-| `apps/jap_moonride`, `test/app` | the app (Node 8, on the head unit), built with the kit, and its tests |
-| `kit/` | the app kit (build script and runtime) |
-| `daemon/` | `moonlightd.js`, the service's control plane (Node 22): pairing, launch, the relay |
-| `native/mgu-moonlight` | the streaming binary (C++): moonlight-common-c, MSDK decoder, audio, USB pads |
-| `tools/jap-moonride` | the service's tool: manifest, unit, build script (`jap-node22` and `jap-wireproxy` are in mgu-apps) |
-| `release/` | makes the Store release (`catalog.json` and the artifacts) |
+Repository layout, building, tests and releasing: [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md).
 
-## Building
+## Credits
 
-You need Docker (on a Mac: colima; set `TMPDIR` to a folder outside `/var/folders`), Python 3, Node.js, and a
-checkout of the [MGU Store](https://github.com/robertnisipeanu/mgu-store) for its packer (`MGU_STORE=<path>`).
-BMW's oap-sdk is never part of this repository or of a release. To build or test the app you need your own copy,
-extracted from your head unit with `kit/tools/extract_sdk.js`, in `./oap-sdk`.
-
-```sh
-python3 kit/tools/build.py jap_moonride               # the app: dist/jap_moonride@<version>.tgz
-make -C native/mgu-moonlight target                   # the streaming binary (x86_64, glibc 2.27)
-sh tools/jap-moonride/build.sh                        # the tool artifact, in dist/
-sh release/release.sh                                 # dist/release/: catalog.json + artifacts (no oap-sdk)
-```
-
-Tests:
-
-```sh
-# the app against a fake service and renderer, on Node 8 (the head unit's)
-docker run --rm --network none -v "$PWD:/w" -w /w node:8.16.0-alpine \
-  sh -c 'mkdir -p /tmp/t && node test/app/smoke.js /w/dist/jap_moonride /tmp/t'
-docker run --rm -v "$PWD:/w" -w /w node:8.16.0-alpine node test/app/screentouch.js
-# the service's PNG reader and relay, on Node 22 (relay_test needs 127.0.0.2-4: Linux)
-docker run --rm --network none -v "$PWD:/w" -w /w/daemon node:22-alpine \
-  sh -c 'node test/png.js && node test/relay_test.js'
-```
-
-## Releasing
-
-Make a GitHub release named `catalog` (tag `catalog`) and upload every file of `dist/release/`: `catalog.json`,
-the two `.tgz` artifacts and `jap_moonride.png`. The Store reads `catalog.json` from that release and checks
-every download against its size and sha256. For a new version, run `release/release.sh` again and replace the
-release's files.
+- robertnisipeanu's [MGU Store](https://github.com/robertnisipeanu/mgu-store), which installs Moonride on the car.
+- [moonlight-common-c](https://github.com/moonlight-stream/moonlight-common-c), the streaming core.
+- The decoder's core files come from robertnisipeanu's [idrive-apps](https://github.com/robertnisipeanu/idrive-apps) (waze-on-cluster).
+- The app kit comes from [cauliflowermossgrape/idrive7-apps](https://github.com/cauliflowermossgrape/idrive7-apps) (MIT).
+- IterioDev's Tailscale, from [IterioDev/car-apps](https://github.com/IterioDev/car-apps), is the backup tunnel.
 
 ## License
 
-GPL-3.0-or-later (`LICENSE`). Copyright (C) 2026 JustAnotherPU. Third-party components and their licences are
-listed in `THIRD_PARTY_LICENSES/`.
+GPL-3.0-or-later ([LICENSE](LICENSE)). Copyright (C) 2026 JustAnotherPU. Third-party components and their licences
+are listed in [`THIRD_PARTY_LICENSES/`](THIRD_PARTY_LICENSES).
+
+The code stays under GPL-3.0-or-later. Keeping it free and non-commercial is the author's wish, separate from the licence.
